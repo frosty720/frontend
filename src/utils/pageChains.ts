@@ -9,7 +9,7 @@ import { CHAIN_IDS } from '@/config/chains';
 import type { NavKey } from '@/components/shell/nav';
 
 /** Chains the bridge can move funds from or to. */
-export const BRIDGE_CHAINS: readonly number[] = [CHAIN_IDS.KALYCHAIN, CHAIN_IDS.ARBITRUM, CHAIN_IDS.BSC, CHAIN_IDS.POLYGON];
+export const BRIDGE_CHAINS: readonly number[] = [CHAIN_IDS.KALYCHAIN, CHAIN_IDS.ARBITRUM, CHAIN_IDS.BSC, CHAIN_IDS.POLYGON, CHAIN_IDS.BASE];
 
 /** Chains with a DEX the swap page can quote and route on. */
 export const SWAP_CHAINS: readonly number[] = [CHAIN_IDS.KALYCHAIN, CHAIN_IDS.ARBITRUM, CHAIN_IDS.BSC, CHAIN_IDS.POLYGON];

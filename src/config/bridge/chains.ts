@@ -101,6 +101,30 @@ export const bridgeChains: ChainMap<ChainMetadata> = {
     },
     logoURI: '/icons/polygon.png',
   },
+  // Base: USDC only, opened 2026-12-02 (kalychain-ops bridge/base-routes.sh; relayer agents-v1.6.0 since 2026-12-03).
+  base: {
+    protocol: ProtocolType.Ethereum,
+    chainId: CHAIN_IDS.BASE,
+    domainId: CHAIN_IDS.BASE,
+    name: 'base',
+    displayName: 'Base',
+    nativeToken: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+    rpcUrls: [{ http: getRpcUrl(CHAIN_IDS.BASE) }],
+    blockExplorers: [
+      {
+        name: 'BaseScan',
+        url: 'https://basescan.org',
+        apiUrl: 'https://api.etherscan.io/v2/api?chainid=8453',
+        family: ExplorerFamily.Etherscan,
+      },
+    ],
+    blocks: {
+      confirmations: 1,
+      reorgPeriod: 10,
+      estimateBlockTime: 2,
+    },
+    logoURI: '/icons/base.png',
+  },
 };
 
 export type BridgeChain = ChainMetadata;

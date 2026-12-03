@@ -32,7 +32,7 @@ export const bridgeConfig: BridgeConfig = Object.freeze({
   showTipBox: true,
   version,
   walletConnectProjectId,
-  supportedChains: ['kalychain', 'arbitrum', 'bsc', 'polygon'],
+  supportedChains: ['kalychain', 'arbitrum', 'bsc', 'polygon', 'base'],
   defaultOriginChain: 'arbitrum',
   defaultDestinationChain: 'kalychain',
 });

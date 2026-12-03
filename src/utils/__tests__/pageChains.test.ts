@@ -4,7 +4,12 @@ import { chainsForPage, isChainOkForPage } from '../pageChains';
 
 describe('chainsForPage', () => {
 	it('lets the bridge run on every network it moves funds between', () => {
-		expect([...chainsForPage('bridge')].sort()).toEqual([CHAIN_IDS.BSC, CHAIN_IDS.POLYGON, CHAIN_IDS.KALYCHAIN, CHAIN_IDS.ARBITRUM].sort());
+		expect([...chainsForPage('bridge')].sort()).toEqual([CHAIN_IDS.BSC, CHAIN_IDS.POLYGON, CHAIN_IDS.KALYCHAIN, CHAIN_IDS.ARBITRUM, CHAIN_IDS.BASE].sort());
+	});
+
+	it('Base is a bridge chain only: no DEX there for the swap page', () => {
+		expect(isChainOkForPage('bridge', CHAIN_IDS.BASE)).toBe(true);
+		expect(isChainOkForPage('swap', CHAIN_IDS.BASE)).toBe(false);
 	});
 
 	it('lets swaps run on every chain with a DEX, Polygon included', () => {

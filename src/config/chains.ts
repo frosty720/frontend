@@ -13,7 +13,7 @@
  */
 
 import { defineChain, type Chain } from 'viem'
-import { arbitrum, bsc, polygon } from 'viem/chains'
+import { arbitrum, base, bsc, polygon } from 'viem/chains'
 
 // ============================================================================
 // CHAIN IDs - Use these constants throughout the app
@@ -28,6 +28,8 @@ export const CHAIN_IDS = {
   ARBITRUM: 42161,
   BSC: 56,
   POLYGON: 137,
+  // Base: a bridge chain since 2026-12-02 (USDC only, kalychain-ops bridge/base-routes.sh).
+  BASE: 8453,
   // Robinhood Chain: an Arbitrum Orbit L2 (gas in ETH) where the tokenized stocks live. Only the
   // Stocks page uses it — it is deliberately NOT a bridge chain, so funds never leave KalyChain for it.
   ROBINHOOD: 4663,
@@ -106,6 +108,7 @@ export const supportedChains = [
   arbitrum,
   bsc,
   polygon,
+  base,
   robinhood,
 ] as const
 
@@ -152,6 +155,13 @@ export const CHAIN_CONFIG = {
     faucetUrl: null,
     bridgeUrl: null,
   },
+  [base.id]: {
+    name: 'Base',
+    shortName: 'BASE',
+    isTestnet: false,
+    faucetUrl: null,
+    bridgeUrl: null,
+  },
   [robinhood.id]: {
     name: 'Robinhood Chain',
     shortName: 'RH',
@@ -190,6 +200,7 @@ const PUBLIC_RPC_FALLBACK: Record<number, string> = {
   [CHAIN_IDS.BSC]: 'https://bsc-dataseed.binance.org',
   // polygon-rpc.com refuses keyless requests since 2026-10-07 (401 "API key disabled").
   [CHAIN_IDS.POLYGON]: 'https://polygon-bor-rpc.publicnode.com',
+  [CHAIN_IDS.BASE]: 'https://mainnet.base.org',
   [CHAIN_IDS.ROBINHOOD]: ROBINHOOD_PUBLIC_RPC,
 };
 
@@ -198,6 +209,7 @@ export const RPC_URLS: Record<number, string> = {
   [CHAIN_IDS.ARBITRUM]: process.env.NEXT_PUBLIC_ARBITRUM_RPC_URL || thirdwebRpc(CHAIN_IDS.ARBITRUM) || PUBLIC_RPC_FALLBACK[CHAIN_IDS.ARBITRUM],
   [CHAIN_IDS.BSC]: process.env.NEXT_PUBLIC_BSC_RPC_URL || thirdwebRpc(CHAIN_IDS.BSC) || PUBLIC_RPC_FALLBACK[CHAIN_IDS.BSC],
   [CHAIN_IDS.POLYGON]: process.env.NEXT_PUBLIC_POLYGON_RPC_URL || thirdwebRpc(CHAIN_IDS.POLYGON) || PUBLIC_RPC_FALLBACK[CHAIN_IDS.POLYGON],
+  [CHAIN_IDS.BASE]: process.env.NEXT_PUBLIC_BASE_RPC_URL || thirdwebRpc(CHAIN_IDS.BASE) || PUBLIC_RPC_FALLBACK[CHAIN_IDS.BASE],
   [CHAIN_IDS.ROBINHOOD]: process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URL || thirdwebRpc(CHAIN_IDS.ROBINHOOD) || PUBLIC_RPC_FALLBACK[CHAIN_IDS.ROBINHOOD],
 };
 
@@ -224,6 +236,10 @@ export const RPC_URLS_ALL: Record<number, string[]> = {
   [CHAIN_IDS.POLYGON]: [
     process.env.NEXT_PUBLIC_POLYGON_RPC_URL || thirdwebRpc(CHAIN_IDS.POLYGON),
     PUBLIC_RPC_FALLBACK[CHAIN_IDS.POLYGON],
+  ].filter(Boolean),
+  [CHAIN_IDS.BASE]: [
+    process.env.NEXT_PUBLIC_BASE_RPC_URL || thirdwebRpc(CHAIN_IDS.BASE),
+    PUBLIC_RPC_FALLBACK[CHAIN_IDS.BASE],
   ].filter(Boolean),
   [CHAIN_IDS.ROBINHOOD]: [
     process.env.NEXT_PUBLIC_ROBINHOOD_RPC_URL || thirdwebRpc(CHAIN_IDS.ROBINHOOD),
@@ -281,6 +297,15 @@ export const CHAIN_METADATA: Record<number, ChainMetadata> = {
     logo: '/tokens/pol.png',
     explorer: 'https://polygonscan.com',
     explorerApi: 'https://api.polygonscan.com/api',
+    isTestnet: false,
+  },
+  [CHAIN_IDS.BASE]: {
+    name: 'Base',
+    shortName: 'BASE',
+    symbol: 'ETH',
+    logo: '/icons/base.png',
+    explorer: 'https://basescan.org',
+    explorerApi: 'https://api.etherscan.io/v2/api?chainid=8453',
     isTestnet: false,
   },
   [CHAIN_IDS.ROBINHOOD]: {
