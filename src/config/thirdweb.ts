@@ -73,6 +73,11 @@ export const twPolygon = defineChain({
   rpc: RPC_URLS[CHAIN_IDS.POLYGON],
 })
 
+export const twBase = defineChain({
+  id: CHAIN_IDS.BASE,
+  rpc: RPC_URLS[CHAIN_IDS.BASE],
+})
+
 // Robinhood Chain (4663) is in thirdweb's public registry, so its name and ETH symbol resolve by id. The
 // registry's icon is Blockscout's light-theme feather (#1C180D), invisible on our dark UI and broken for
 // some users, so we supply Robinhood's own bright logo (from their token CDN), served from our site.
@@ -88,6 +93,7 @@ export const thirdwebChains = [
   twArbitrum,
   twBsc,
   twPolygon,
+  twBase,
   twRobinhood,
 ]
 

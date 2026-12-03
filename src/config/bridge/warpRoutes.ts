@@ -151,6 +151,22 @@ export const warpRouteConfigs: WarpCoreConfig = {
       symbol: 'USDC',
       logoURI: '/logos/usdc.svg',
     },
+    // USDC on Base (opened 2026-12-02, kalychain-ops bridge/base-routes.sh): HypERC20Collateral over Base USDC,
+    // enrolled with KalyChain's USDC both ways (read on-chain 2026-12-03: Base routers(3890) = 0xf00A…70b3,
+    // KalyChain USDC domains [42161, 137, 8453]), 6 decimals on both sides.
+    {
+      addressOrDenom: '0x2fa07E078d82322D3488e1b705A0aA42a9E90fEB',
+      chainName: 'base',
+      collateralAddressOrDenom: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      connections: [
+        { token: 'ethereum|kalychain|0xf00A4b733093C21b0892eae0578F0a926f9370b3' },
+      ],
+      decimals: 6,
+      name: 'USD Coin',
+      standard: TokenStandard.EvmHypCollateral,
+      symbol: 'USDC',
+      logoURI: '/logos/usdc.svg',
+    },
     // WBTC - Collateral on Arbitrum/BSC/Polygon, Synthetic on KalyChain
     {
       addressOrDenom: '0x3CDbaBE5Bf4E6cfE10A2A326E0ad31b2d16398D4',
@@ -207,6 +223,7 @@ export const warpRouteConfigs: WarpCoreConfig = {
       connections: [
         { token: 'ethereum|arbitrum|0xD0a1d1b8E10625eE7Ed4Be4Aa7afA7f169411FBd' },
         { token: 'ethereum|polygon|0xB3dF48224FA257D55e01342592f9A24cefc2628e' },
+        { token: 'ethereum|base|0x2fa07E078d82322D3488e1b705A0aA42a9E90fEB' },
       ],
       decimals: 6,
       name: 'USD Coin',

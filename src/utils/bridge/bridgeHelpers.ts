@@ -72,6 +72,7 @@ export const bridgeHelpers = {
       arbitrum: 'Arbitrum One',
       bsc: 'BNB Smart Chain',
       polygon: 'Polygon',
+      base: 'Base',
     };
     return chainDisplayNames[chainName] || chainName;
   },
@@ -101,6 +102,7 @@ export const bridgeHelpers = {
       arbitrum: 'https://arbiscan.io/tx/',
       bsc: 'https://bscscan.com/tx/',
       polygon: 'https://polygonscan.com/tx/',
+      base: 'https://basescan.org/tx/',
     };
     const baseUrl = explorerUrls[chainName];
     return baseUrl ? `${baseUrl}${txHash}` : '';
@@ -147,6 +149,8 @@ export const bridgeHelpers = {
       '0xB3dF48224FA257D55e01342592f9A24cefc2628e': 'USDC', // Polygon
       '0xaf88d065e77c8cC2239327C5EDb3A432268e5831': 'USDC', // Arbitrum collateral
       '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359': 'USDC', // Polygon collateral
+      '0x2fa07E078d82322D3488e1b705A0aA42a9E90fEB': 'USDC', // Base
+      '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913': 'USDC', // Base collateral
 
       // USDT addresses
       '0x6318EcDbae6B469D39C38949eDC671f4bA8A6172': 'USDT', // KalyChain (3890)
