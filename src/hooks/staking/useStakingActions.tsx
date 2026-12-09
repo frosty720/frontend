@@ -8,14 +8,16 @@ import { stakingLogger } from '@/lib/logger';
 
 import { useState, useCallback } from 'react'
 import { parseEther } from 'viem'
+import { usePublicClient } from 'wagmi'
 import { useWallet } from '@/hooks/useWallet'
+import { CHAIN_IDS } from '@/config/chains'
+import { assertTxSucceeded } from '@/utils/transactions'
 import { STAKING_CONTRACT, STAKING_FUNCTIONS } from '@/config/contracts/staking'
 import { parseKLCAmount, validateStakeAmount } from '@/utils/staking/mathHelpers'
 import {
   encodeStakeCall,
   encodeWithdrawCall,
   encodeClaimRewardCall,
-  encodeExitCall,
   createStakingTransaction
 } from '@/utils/staking/contractHelpers'
 import { useToast } from '@/components/ui/toast'
@@ -199,16 +201,21 @@ export function useClaimRewards() {
 }
 
 /**
- * Hook for emergency exit (withdraw all + claim rewards)
+ * Hook for exit (withdraw all + claim rewards).
+ *
+ * Never calls KalyStaking.exit(): exit() has no updateReward modifier (KalyStaking.sol:115), so it pays only the
+ * reward already checkpointed and everything earned since the last stake/withdraw/claim is lost for good. Exit is
+ * withdraw(staked), which checkpoints the reward, then claimReward() once the withdrawal has succeeded.
  */
 export function useExitStaking() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { signTransaction, address } = useWallet()
+  const publicClient = usePublicClient({ chainId: CHAIN_IDS.KALYCHAIN })
   const toast = useToast()
   const dict = useDict()
 
-  const exitStaking = useCallback(async () => {
+  const exitStaking = useCallback(async (staked: bigint): Promise<readonly [string, string]> => {
     if (!signTransaction || !address) {
       throw new UserError('walletNotConnected')
     }
@@ -217,19 +224,23 @@ export function useExitStaking() {
       setIsLoading(true)
       setError(null)
 
-      // Create exit transaction
-      const functionData = encodeExitCall()
-      const transaction = createStakingTransaction(functionData)
+      if (staked <= BigInt(0)) {
+        throw new UserError('invalidAmount')
+      }
+      if (!publicClient) {
+        throw new UserError('rpcUnavailable')
+      }
 
-      stakingLogger.debug('🚪 Exiting staking (withdraw all + claim)...')
+      stakingLogger.debug('🚪 Exiting staking: withdraw all, then claim...', { staked: staked.toString() })
 
-      // Sign and send transaction
-      const txHash = await signTransaction(transaction)
+      const withdrawHash = await signTransaction(createStakingTransaction(encodeWithdrawCall(staked)))
+      await assertTxSucceeded(publicClient, withdrawHash, 'unstake')
+      const claimHash = await signTransaction(createStakingTransaction(encodeClaimRewardCall()))
 
       toast.success(dict.stake.toastExitSent, dict.stake.toastExitSentBody)
 
-      stakingLogger.debug('✅ Exit transaction sent:', txHash)
-      return txHash
+      stakingLogger.debug('✅ Exit transactions sent:', { withdrawHash, claimHash })
+      return [withdrawHash, claimHash] as const
 
     } catch (err) {
       const errorMessage = describeError(err, dict)
@@ -242,7 +253,7 @@ export function useExitStaking() {
     } finally {
       setIsLoading(false)
     }
-  }, [signTransaction, address, toast, dict])
+  }, [signTransaction, address, publicClient, toast, dict])
 
   return {
     exitStaking,

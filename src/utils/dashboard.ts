@@ -90,15 +90,17 @@ export type ClaimStep =
 
 export interface ClaimPlanInput {
 	stakingRewards: bigint;
+	/** KalyStaking.claimReward is whenNotPaused: while paused the claim would only revert and burn gas. */
+	stakingPaused?: boolean;
 	/** Pending farm rewards by reward-token address. */
 	farmRewards: Record<string, bigint>;
 	vaults: Array<{ id: bigint; earned: bigint }>;
 }
 
 /** Claim-all, in order: KMT staking, one claim per farm reward token, then every earning vault in one claimMany. */
-export function planClaimSteps({ stakingRewards, farmRewards, vaults }: ClaimPlanInput): ClaimStep[] {
+export function planClaimSteps({ stakingRewards, stakingPaused = false, farmRewards, vaults }: ClaimPlanInput): ClaimStep[] {
 	const steps: ClaimStep[] = [];
-	if (stakingRewards > 0n) steps.push({ kind: 'staking' });
+	if (stakingRewards > 0n && !stakingPaused) steps.push({ kind: 'staking' });
 	for (const [token, amount] of Object.entries(farmRewards)) {
 		if (amount > 0n) steps.push({ kind: 'farm', token, amount });
 	}

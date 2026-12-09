@@ -9,6 +9,7 @@ import React from 'react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { DictionaryProvider } from '@/i18n/DictionaryProvider';
 import en from '@/i18n/dictionaries/en';
+import fr from '@/i18n/dictionaries/fr';
 
 const stakeKLC = vi.fn(async () => undefined);
 const withdrawKLC = vi.fn(async () => undefined);
@@ -16,6 +17,7 @@ const toast = { success: vi.fn(), error: vi.fn() };
 let connected = true;
 let validStake: { isValid: boolean; error?: string; errorCode?: 'amountRequired' | 'invalidAmount' | 'insufficientBalance' } = { isValid: true, error: '' };
 let hasStaked = true;
+let paused = false;
 
 vi.mock('@/hooks/useWallet', () => ({ useWallet: () => ({ address: connected ? '0xabc' : undefined, isConnected: connected }) }));
 vi.mock('@/components/ui/toast', () => ({ useToast: () => toast }));
@@ -27,7 +29,7 @@ vi.mock('@/hooks/staking', () => ({
 		validateStake: () => validStake,
 		validateWithdraw: () => ({ isValid: true, error: '' }),
 		hasStakedBalance: hasStaked,
-		isPaused: false,
+		isPaused: paused,
 		isLoading: false,
 	}),
 	useStakingActions: () => ({ stakeKLC, withdrawKLC }),
@@ -48,6 +50,7 @@ describe('StakeCard', () => {
 		connected = true;
 		validStake = { isValid: true, error: '' };
 		hasStaked = true;
+		paused = false;
 		stakeKLC.mockClear();
 		withdrawKLC.mockClear();
 		toast.success.mockClear();
@@ -98,5 +101,36 @@ describe('StakeCard', () => {
 		renderCard();
 		expect(screen.getByText('connect-stub')).toBeTruthy();
 		expect(screen.queryByRole('button', { name: en.stake.btnStake })).toBeNull();
+	});
+
+	it('keeps a comma on the English page so validation rejects "1,000" instead of guessing', () => {
+		renderCard();
+		fireEvent.change(screen.getByLabelText(en.stake.amountStake), { target: { value: '1,000' } });
+		expect((screen.getByLabelText(en.stake.amountStake) as HTMLInputElement).value).toBe('1,000');
+	});
+
+	it('reads "1,5" as 1.5 KMT on the French page, not 15', async () => {
+		render(
+			<DictionaryProvider dict={fr} locale="fr">
+				<StakeCard />
+			</DictionaryProvider>,
+		);
+		fireEvent.change(screen.getByLabelText(fr.stake.amountStake), { target: { value: '1,5' } });
+		expect((screen.getByLabelText(fr.stake.amountStake) as HTMLInputElement).value).toBe('1.5');
+		fireEvent.click(screen.getByRole('button', { name: fr.stake.btnStake }));
+		await waitFor(() => expect(stakeKLC).toHaveBeenCalledWith('1.5'));
+	});
+
+	it('disables Withdraw too while the pool is paused, and says so on both tabs', () => {
+		paused = true;
+		renderCard();
+		expect(screen.getByText(en.stake.paused)).toBeTruthy();
+		fireEvent.click(screen.getByRole('tab', { name: en.stake.tabWithdraw }));
+		fireEvent.change(screen.getByLabelText(en.stake.amountWithdraw), { target: { value: '100' } });
+		const withdraw = screen.getByRole('button', { name: en.stake.btnWithdraw }) as HTMLButtonElement;
+		expect(withdraw.disabled).toBe(true);
+		expect(screen.getByText(en.stake.paused)).toBeTruthy();
+		fireEvent.click(withdraw);
+		expect(withdrawKLC).not.toHaveBeenCalled();
 	});
 });

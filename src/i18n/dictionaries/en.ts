@@ -270,7 +270,7 @@ const en = {
 		claiming: 'Claiming…',
 		exit: 'Exit: withdraw everything and claim rewards',
 		exiting: 'Exiting…',
-		exitConfirm: 'Withdraw all {staked} KMT and claim {rewards} KMT of rewards?',
+		exitConfirm: 'Exit sends two transactions: it withdraws all {staked} KMT, then claims {rewards} KMT of rewards. Continue?',
 		networkTitle: 'Network stats',
 		rowTotal: 'Total staked',
 		rowPeriod: 'Reward period',

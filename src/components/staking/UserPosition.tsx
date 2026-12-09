@@ -41,6 +41,7 @@ export default function UserPosition({ className }: UserPositionProps) {
   }, []);
 
   const {
+    stakedBalance,
     stakedBalanceFormatted,
     earnedRewardsFormatted,
     poolSharePercentage,
@@ -81,7 +82,7 @@ export default function UserPosition({ className }: UserPositionProps) {
 
     setIsExiting(true);
     try {
-      await exitStaking();
+      await exitStaking(stakedBalance);
 
       toast.success(s.toastExited);
     } catch (error) {

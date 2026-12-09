@@ -43,17 +43,6 @@ export function encodeClaimRewardCall(): `0x${string}` {
 }
 
 /**
- * Encode exit function call
- */
-export function encodeExitCall(): `0x${string}` {
-  return encodeFunctionData({
-    abi: STAKING_CONTRACT.abi,
-    functionName: 'exit',
-    args: [],
-  })
-}
-
-/**
  * Create a staking transaction object
  * @param functionData - Encoded function data
  * @param value - ETH value to send (for stake function)

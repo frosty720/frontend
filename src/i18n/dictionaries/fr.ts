@@ -267,7 +267,7 @@ const fr: Dictionary = {
 		claiming: 'Réclamation…',
 		exit: 'Sortir : tout retirer et réclamer les récompenses',
 		exiting: 'Sortie en cours…',
-		exitConfirm: 'Retirer les {staked} KMT stakés et réclamer {rewards} KMT de récompenses ?',
+		exitConfirm: 'La sortie envoie deux transactions : elle retire vos {staked} KMT stakés, puis réclame {rewards} KMT de récompenses. Continuer ?',
 		networkTitle: 'Statistiques réseau',
 		rowTotal: 'Total staké',
 		rowPeriod: 'Période de récompenses',

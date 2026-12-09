@@ -115,6 +115,20 @@ export const parseKLCAmount = (amount: string): bigint => {
   }
 };
 
+/** The decimal separator of a number locale: ',' for fr-FR, '.' for en-US. */
+const decimalSeparator = (numberLocale: string): string =>
+  new Intl.NumberFormat(numberLocale).formatToParts(1.5).find((part) => part.type === 'decimal')?.value ?? '.';
+
+/**
+ * A typed amount as a decimal string. Where the page's language writes decimals with a comma (French), a comma is
+ * the decimal point, so "1,5" is 1.5 and not 15. Elsewhere (English) a comma is kept, so validateStakeAmount
+ * rejects "1,000" instead of guessing whether it means 1000 or 1. Anything else but digits and '.' is dropped.
+ */
+export const normalizeAmountInput = (raw: string, numberLocale: string): string => {
+  const decimalComma = decimalSeparator(numberLocale) === ',';
+  return (decimalComma ? raw.replace(/,/g, '.') : raw).replace(/[^0-9.,]/g, '');
+};
+
 /**
  * Check if amount is valid for staking
  * @param amount - Amount string
@@ -131,7 +145,8 @@ export const validateStakeAmount = (amount: string, balance: bigint): {
     return { isValid: false, error: 'Amount is required', errorCode: 'amountRequired' };
   }
 
-  const amountWei = parseKLCAmount(amount);
+  // Only a plain decimal is an amount: parseKLCAmount would read "1.5.5" as 1.5 and "1,000" as nothing.
+  const amountWei = /^\d*\.?\d*$/.test(amount) ? parseKLCAmount(amount) : BigInt(0);
   if (amountWei === BigInt(0)) {
     return { isValid: false, error: 'Invalid amount', errorCode: 'invalidAmount' };
   }

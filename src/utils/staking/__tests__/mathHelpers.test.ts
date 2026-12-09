@@ -8,6 +8,7 @@ import {
   formatKLCAmount,
   toFixedDigits,
   formatAddress,
+  normalizeAmountInput,
 } from '../mathHelpers'
 
 describe('fromWei', () => {
@@ -178,3 +179,30 @@ describe('formatAddress', () => {
   })
 })
 
+
+describe('normalizeAmountInput', () => {
+  it('keeps a comma in English, so the amount is rejected rather than guessed', () => {
+    expect(normalizeAmountInput('1,000', 'en-US')).toBe('1,000')
+    expect(normalizeAmountInput('1,5', 'en-US')).toBe('1,5')
+    expect(normalizeAmountInput('12.5 KMT', 'en-US')).toBe('12.5')
+  })
+
+  it('reads a decimal comma in French, so "1,5" is one and a half, not 15', () => {
+    expect(normalizeAmountInput('1,5', 'fr-FR')).toBe('1.5')
+    expect(normalizeAmountInput('1 234,5', 'fr-FR')).toBe('1234.5')
+  })
+
+  it('keeps a second separator so validation can reject it instead of guessing', () => {
+    expect(normalizeAmountInput('1,5,5', 'fr-FR')).toBe('1.5.5')
+    expect(normalizeAmountInput('1.5,5', 'fr-FR')).toBe('1.5.5')
+  })
+})
+
+describe('validateStakeAmount with a second separator or a comma', () => {
+  it('rejects "1.5.5" and "1,000" rather than staking 1.5 or 1', () => {
+    const balance = BigInt('10000000000000000000')
+    expect(validateStakeAmount('1.5.5', balance)).toEqual({ isValid: false, error: 'Invalid amount', errorCode: 'invalidAmount' })
+    expect(validateStakeAmount('1,000', balance)).toEqual({ isValid: false, error: 'Invalid amount', errorCode: 'invalidAmount' })
+    expect(validateStakeAmount('1.5', balance).isValid).toBe(true)
+  })
+})
