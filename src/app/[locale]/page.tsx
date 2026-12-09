@@ -121,11 +121,12 @@ export default function DashboardPage() {
 
 	const claimSteps = planClaimSteps({
 		stakingRewards: staking.userRewards,
+		stakingPaused: staking.isPaused,
 		farmRewards: pendingRewards,
 		vaults: vaults.map((vault) => ({ id: vault.id, earned: vault.earnedWei })),
 	});
 	const claimUsd = claimableUsd([
-		{ amount: earnedKmt, price: kmtPrice },
+		{ amount: staking.isPaused ? 0 : earnedKmt, price: kmtPrice },
 		...Object.entries(pendingRewards).map(([token, amount]) => ({
 			amount: Number(formatUnits(amount, farmRewardDecimals(token))),
 			price: prices[token.toLowerCase()] ?? null,

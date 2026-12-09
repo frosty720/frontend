@@ -18,7 +18,7 @@ export default function StakePositionCard() {
 	const s = dict.stake;
 	const toast = useToast();
 	const { address, isConnected } = useWallet();
-	const { stakedBalance, earnedRewards, apr, poolSharePercentage, hasStakedBalance, hasEarnedRewards, isLoading } = useStakingBalances(address);
+	const { stakedBalance, earnedRewards, apr, poolSharePercentage, hasStakedBalance, hasEarnedRewards, isPaused, isLoading } = useStakingBalances(address);
 	const { claimRewards, exitStaking } = useStakingActions();
 	const [claiming, setClaiming] = useState(false);
 	const [exiting, setExiting] = useState(false);
@@ -44,7 +44,7 @@ export default function StakePositionCard() {
 		if (!window.confirm(interpolate(s.exitConfirm, { staked: fmt.number(staked, { maximumFractionDigits: 4 }), rewards: fmt.number(earned, { maximumFractionDigits: 4 }) }))) return;
 		setExiting(true);
 		try {
-			await exitStaking();
+			await exitStaking(stakedBalance);
 			toast.success(s.toastExited);
 		} catch (error) {
 			stakingLogger.error('Exit staking error:', error);
@@ -72,7 +72,11 @@ export default function StakePositionCard() {
 					</div>
 				))}
 			</dl>
-			<Button variant="secondary" className="mt-4 h-11 w-full" onClick={claim} disabled={!isConnected || !hasEarnedRewards || claiming}>
+			{/* KalyStaking's claimReward, withdraw and exit are all whenNotPaused: a click would only burn gas. */}
+			{isPaused && (
+				<p className="mt-3 rounded-xl border border-gold/25 bg-gold-soft px-3 py-2 text-sm text-gold-light">{s.paused}</p>
+			)}
+			<Button variant="secondary" className="mt-4 h-11 w-full" onClick={claim} disabled={!isConnected || !hasEarnedRewards || claiming || isPaused}>
 				<Gift />
 				{claiming ? s.claiming : interpolate(s.claim, { amount: kmt(earned) })}
 			</Button>
@@ -80,7 +84,7 @@ export default function StakePositionCard() {
 				<button
 					type="button"
 					onClick={exit}
-					disabled={exiting}
+					disabled={exiting || isPaused}
 					className="mt-3 w-full text-center text-[12.5px] text-muted-foreground transition-colors hover:text-danger disabled:opacity-50"
 				>
 					{exiting ? s.exiting : s.exit}

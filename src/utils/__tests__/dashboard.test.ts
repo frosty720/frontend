@@ -119,6 +119,15 @@ describe('planClaimSteps', () => {
 	});
 });
 
+describe('planClaimSteps while the staking pool is paused', () => {
+	it('leaves the staking claim out, because KalyStaking.claimReward reverts while paused', () => {
+		expect(planClaimSteps({ stakingRewards: 5n, stakingPaused: true, farmRewards: { '0xaaaa': 3n }, vaults: [] })).toEqual([
+			{ kind: 'farm', token: '0xaaaa', amount: 3n },
+		]);
+		expect(planClaimSteps({ stakingRewards: 5n, stakingPaused: false, farmRewards: {}, vaults: [] })).toEqual([{ kind: 'staking' }]);
+	});
+});
+
 describe('runClaimSteps', () => {
 	const steps: ClaimStep[] = [{ kind: 'staking' }, { kind: 'farm', token: '0xaaaa', amount: 1n }, { kind: 'vaults', ids: [3n] }];
 

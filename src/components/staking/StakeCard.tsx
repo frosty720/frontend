@@ -8,9 +8,11 @@ import { useToast } from '@/components/ui/toast';
 import { ClientOnlyConnectWallet } from '@/components/wallet/ClientOnlyConnectWallet';
 import { useStakingActions, useStakingBalances } from '@/hooks/staking';
 import { useWallet } from '@/hooks/useWallet';
-import { useDict } from '@/i18n/hooks';
+import { NUMBER_LOCALE } from '@/i18n/config';
+import { useDict, useLocale } from '@/i18n/hooks';
 import { interpolate } from '@/i18n/interpolate';
 import { stakingLogger } from '@/lib/logger';
+import { normalizeAmountInput } from '@/utils/staking/mathHelpers';
 import { cn } from '@/lib/utils';
 
 type Mode = 'stake' | 'withdraw';
@@ -19,6 +21,7 @@ type Mode = 'stake' | 'withdraw';
 export default function StakeCard() {
 	const dict = useDict();
 	const s = dict.stake;
+	const numberLocale = NUMBER_LOCALE[useLocale()];
 	const toast = useToast();
 	const { address, isConnected } = useWallet();
 	const [mode, setMode] = useState<Mode>('stake');
@@ -110,7 +113,7 @@ export default function StakeCard() {
 						placeholder="0.0"
 						aria-label={isStake ? s.amountStake : s.amountWithdraw}
 						value={amount}
-						onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
+						onChange={(e) => setAmount(normalizeAmountInput(e.target.value, numberLocale))}
 						className="h-10 w-full min-w-0 flex-1 bg-transparent font-display text-[28px] font-semibold leading-none text-cream outline-none placeholder:text-muted-deep"
 					/>
 					{isConnected && (
@@ -126,7 +129,7 @@ export default function StakeCard() {
 				</div>
 			</div>
 
-			{isPaused && isStake && (
+			{isPaused && (
 				<p className="mt-3 rounded-xl border border-gold/25 bg-gold-soft px-3 py-2 text-sm text-gold-light">{s.paused}</p>
 			)}
 
@@ -137,7 +140,7 @@ export default function StakeCard() {
 						className="h-12 w-full text-[15px]"
 						variant={isStake ? 'default' : 'secondary'}
 						onClick={submit}
-						disabled={!amount || busy || isLoading || (isStake && isPaused)}
+						disabled={!amount || busy || isLoading || isPaused}
 					>
 						<Coins />
 						{busy ? (isStake ? s.staking : s.withdrawing) : isStake ? s.btnStake : s.btnWithdraw}
