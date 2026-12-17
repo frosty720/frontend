@@ -23,6 +23,7 @@ import { KALYCHAIN_MIN_PRIORITY_FEE_WEI, isKalyChainFamily } from '@/config/gas'
 
 // Custom hooks
 import { useMultichainTokenBalance } from '@/hooks/useMultichainTokenBalance';
+import { useInjectedChainId } from '@/hooks/useInjectedChainId';
 import { quotedAmountDisplay } from '@/utils/swapDisplay';
 import { minimumOut } from '@/utils/slippage';
 import { TransactionRevertedError } from '@/utils/transactions';
@@ -84,28 +85,15 @@ export default function MultichainSwapInterface({
     }
   };
 
-  // Track MetaMask's (injected provider) LIVE network straight from window.ethereum, updated on
-  // every chainChanged event. wagmi + thirdweb both report a stale chain here, so for an external
-  // wallet this is the ground truth for what network the user will actually sign on.
-  const [injectedChainId, setInjectedChainId] = useState<number | undefined>(undefined);
-  useEffect(() => {
-    const eth = (typeof window !== 'undefined')
-      ? (window as unknown as { ethereum?: { request?: (a: { method: string }) => Promise<string>; on?: (e: string, cb: (...a: unknown[]) => void) => void; removeListener?: (e: string, cb: (...a: unknown[]) => void) => void } }).ethereum
-      : undefined;
-    if (!eth?.request) return;
-    const read = () => {
-      eth.request!({ method: 'eth_chainId' })
-        .then((hex) => setInjectedChainId(parseInt(hex, 16)))
-        .catch(() => {});
-    };
-    read();
-    eth.on?.('chainChanged', read);
-    return () => eth.removeListener?.('chainChanged', read);
-  }, []);
+  // Track the connected extension wallet's LIVE network from that wallet's own provider, updated
+  // on every chainChanged event. wagmi + thirdweb both report a stale chain here, so for an
+  // external wallet this is the ground truth for what network the user will actually sign on.
+  // Never window.ethereum: with Rabby or Phantom installed next to MetaMask it answers for them.
+  const walletId = activeWallet?.id;
+  const injectedChainId = useInjectedChainId(walletId);
 
   // The wallet's REAL signing network: for an external/injected wallet (MetaMask) use the live
   // injected chain; for the in-app wallet use thirdweb's tracked chain (no injected provider).
-  const walletId = activeWallet?.id;
   const isInAppWallet = walletId === 'inApp' || walletId === 'embedded';
   const walletRealChainId = (!isInAppWallet && injectedChainId) ? injectedChainId : activeWalletChain?.id;
   const networkMismatch = Boolean(
