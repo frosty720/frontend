@@ -8,7 +8,6 @@ import {
   decodeFunctionData,
   erc20Abi,
   parseUnits,
-  type EIP1193Provider,
 } from 'viem';
 import type { providers } from 'ethers';
 import {
@@ -18,6 +17,7 @@ import {
   MultiProtocolProvider,
   ProviderType,
 } from '@hyperlane-xyz/sdk';
+import { useActiveWallet } from 'thirdweb/react';
 import { useBridgeContext } from './useBridgeContext';
 import { useWallet } from '../useWallet';
 import {
@@ -34,6 +34,7 @@ import { bridgeHelpers } from '@/utils/bridge/bridgeHelpers';
 import { loggerHelpers } from '@/utils/bridge/logger';
 import { bridgeLogger } from '@/lib/logger';
 import { UserError } from '@/lib/userError';
+import { getConnectedInjectedProvider } from '@/lib/walletProvider';
 import { describeError } from '@/i18n/errorText';
 import { useDict } from '@/i18n/hooks';
 import { interpolate } from '@/i18n/interpolate';
@@ -80,15 +81,15 @@ function tryGetMsgIdFromReceipt(
 // submission rejected. Poll the allowance through the wallet's own provider
 // until the approval is visible there. Returns false when there is no injected
 // provider to check against (e.g. in-app wallets) or the poll gave up.
-async function waitForWalletToSeeApproval(
+// The provider is the connected wallet's own (by wallet id), never
+// window.ethereum, which another installed extension may own.
+export async function waitForWalletToSeeApproval(
   tokenAddress: string,
   approveData: string,
-  owner: string
+  owner: string,
+  walletId: string | undefined
 ): Promise<boolean> {
-  const injected =
-    typeof window !== 'undefined'
-      ? (window as { ethereum?: EIP1193Provider }).ethereum
-      : undefined;
+  const injected = getConnectedInjectedProvider(walletId);
   if (!injected) return false;
   try {
     const decoded = decodeFunctionData({ abi: erc20Abi, data: approveData as `0x${string}` });
@@ -117,6 +118,7 @@ export function useBridgeTransfer() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const { warpCore, multiProvider } = useBridgeContext();
   const { address: account, signTransaction, chainId } = useWallet();
+  const walletId = useActiveWallet()?.id;
   const { addTransfer, updateTransferStatus } = useTransferStore();
   const toast = useToast();
   const dict = useDict();
@@ -280,7 +282,7 @@ export function useBridgeTransfer() {
           const populated = (tx as { transaction?: { to?: string; data?: string } }).transaction;
           const walletSawApproval =
             typeof populated?.to === 'string' && typeof populated?.data === 'string'
-              ? await waitForWalletToSeeApproval(populated.to, populated.data, account)
+              ? await waitForWalletToSeeApproval(populated.to, populated.data, account, walletId)
               : false;
           if (!walletSawApproval) {
             // No injected provider to check against — give lagging wallet
@@ -342,7 +344,7 @@ export function useBridgeTransfer() {
     } finally {
       setIsLoading(false);
     }
-  }, [warpCore, multiProvider, account, signTransaction, addTransfer, updateTransferStatus, toast, dict]);
+  }, [warpCore, multiProvider, account, walletId, signTransaction, addTransfer, updateTransferStatus, toast, dict]);
 
   return {
     transfer,
